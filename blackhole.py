@@ -120,11 +120,11 @@ def _dim(color, k=0.45):
 def blackhole_frame(w, h, t, seed=0, stars=None):
     """Render a single frame as a list of colored strings."""
     cx, cy = w / 2.0, h / 2.0
-    # keep the hole itself round regardless of character aspect
+   
     aspect = 0.5
     horizon = min(w, h) * 0.16
     disk_in, disk_out = horizon * 1.35, min(w, h) * 0.95
-    tilt = 0.42          # squash the disk to fake an oblique view
+    tilt = 0.42          
     spin = t * 1.9
     rng = random.Random(seed)
 
