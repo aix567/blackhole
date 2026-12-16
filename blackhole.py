@@ -39,16 +39,13 @@ import urllib.parse
 import urllib.request
 import datetime
 
-# Windows consoles default to cp1252 and explode on box/emoji glyphs.
 for _stream in (sys.stdout, sys.stderr):
     try:
         _stream.reconfigure(encoding="utf-8", errors="replace")
     except Exception:
         pass
 
-# =============================================================================
-#  Terminal status and palette
-# =============================================================================
+
 NO_COLOR = not sys.stdout.isatty() or "NO_COLOR" in os.environ
 TTY = sys.stdout.isatty()
 
@@ -99,14 +96,6 @@ def fatal(t):
 def need(binname):
     return shutil.which(binname) is not None
 
-# =============================================================================
-#  The black hole  —  an animated accretion disk of ASCII starlight
-# =============================================================================
-#  Each frame is a sum over rings of a spinning disk seen at an angle.
-#  Mass is pulled toward the hole; hot inner rings glow white, outer rings
-#  red/amber. A photon ring hugs the event horizon and the far side of the
-#  disk bends up over the top. Starfield and infalling matter in the back.
-# -----------------------------------------------------------------------------
 
 RAMP = " .:-=+*#%@"
 DISK_GLYPH = "░▒▓█"
@@ -170,7 +159,7 @@ def blackhole_frame(w, h, t, seed=0, stars=None):
             continue
         put(int(x), int(y), "·", "\x1b[38;2;120;120;160m", 0.2)
 
-    # accretion disk — rings from outside inward
+  
     ring = disk_out
     while ring > disk_in:
         norm = (ring - disk_in) / max(1.0, disk_out - disk_in)
@@ -187,17 +176,17 @@ def blackhole_frame(w, h, t, seed=0, stars=None):
             d = math.hypot((x - cx) / aspect, y - cy)
             if d < horizon * 1.02:
                 continue
-            # Doppler: left side swings toward us and burns brighter
+           
             dop = 0.55 + 0.45 * (0.5 - (x - cx) / (w * 0.9))
             heat2 = max(0.0, min(1.0, heat * turb * dop))
             col = _palette(heat2)
-            if y < cy:                       # far side is dimmed
+            if y < cy:                      
                 col = _dim(col, 0.55)
             ch = DISK_GLYPH[min(3, int(heat2 * 4))]
             put(int(x), int(y), ch, col, 0.4 + heat * 0.5)
         ring -= 1
 
-    # photon ring
+
     steps = max(60, int(horizon * 8))
     for i in range(steps):
         ang = (i / steps) * math.tau
@@ -207,7 +196,7 @@ def blackhole_frame(w, h, t, seed=0, stars=None):
             y = cy + math.sin(ang) * horizon * band * (0.55 + 0.45 * abs(math.sin(ang)))
             put(int(x), int(y), "·" if band > 1 else "░", col, z)
 
-    # event horizon: pure void, with a faint rim
+   
     for y in range(int(cy - horizon / aspect) - 1, int(cy + horizon / aspect) + 2):
         for x in range(int(cx - horizon) - 1, int(cx + horizon) + 2):
             d = math.hypot((x - cx) / aspect, y - cy)
@@ -233,9 +222,7 @@ def blackhole_frame(w, h, t, seed=0, stars=None):
         lines.append("".join(out))
     return lines
 
-# =============================================================================
-#  Browser launcher
-# =============================================================================
+
 ABROWSER = True
 
 def open_url(url):
@@ -304,9 +291,7 @@ def batch_open(links, label):
     if not opened:
         warn("no browser launcher — copy the URLs above")
 
-# =============================================================================
-#  People module
-# =============================================================================
+
 def mod_person(query, handle=""):
     name = query.strip()
     h = (handle or name).strip().lstrip("@").split()[0]
@@ -347,9 +332,7 @@ def mod_person(query, handle=""):
             print(f"  {nm:<28} {DIM}{u}{X}")
     print(f"\n  {DIM}Tip: Yandex/TinEye tabs for image matches, Wayback for history.{X}")
 
-# =============================================================================
-#  Black hole renderer
-# =============================================================================
+
 def animate(seconds=3.2, fps=18, seed=7):
     if NO_COLOR or not TTY:
         for line in blackhole_frame(64, 26, 0.0, seed):
@@ -400,9 +383,7 @@ TITLE = r"""
   |___/_.__/_\___|_.__/ |_||_\___/_|_|\___/\___|
 """
 
-# =============================================================================
-#  HTTP plumbing
-# =============================================================================
+
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120 Safari/537.36")
 TIMEOUT = 20
@@ -470,9 +451,7 @@ def ptr(ip):
                            text=True).stdout.split()
     return [x.rstrip(".") for x in r if x.strip()]
 
-# =============================================================================
-#  Target classification
-# =============================================================================
+
 _IPV4 = re.compile(r"^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$")
 _DOMAIN = re.compile(r"^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$")
 
@@ -489,9 +468,7 @@ def is_domain(s):
 def is_email(s):
     return "@" in s and "." in s.split("@", 1)[1]
 
-# =============================================================================
-#  Port table and service intelligence
-# =============================================================================
+
 SVC = {
     21: ("ftp", "FTPS/FTP — check anonymous login:  ftp {t}"),
     22: ("ssh", "SSH — password reuse, leaked keys, keyed-in brute force"),
@@ -539,9 +516,7 @@ COMMON = sorted(SVC)
 BIG = list(range(1, 1025))
 HTTP_PORTS = {80, 443, 8000, 8008, 8080, 8081, 8443, 8888, 9000}
 
-# =============================================================================
-#  Scanner
-# =============================================================================
+
 def _probe(ip, p):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     s.settimeout(2.5)
@@ -653,9 +628,7 @@ def report_ports(ip, found, target, sni=None):
         if p in SVC and ("🔓" in SVC[p][0] or p in (21, 22, 53)):
             print(f"    {Y}·{X} {SVC[p][1].format(t=target)}")
 
-# =============================================================================
-#  Domain recon
-# =============================================================================
+
 def mod_domain(d):
     head1("WHOIS / RDAP")
     rd = req_json(f"https://rdap.org/domain/{d}")
@@ -738,9 +711,7 @@ def mod_domain(d):
     if ip:
         scan_block(ip, d, d)
 
-# =============================================================================
-#  IP recon
-# =============================================================================
+
 def mod_ip(ip):
     head1("Geo / ASN / ownership")
     g = req_json(f"http://ip-api.com/json/{ip}?fields=status,message,country,regionName,city,"
@@ -787,9 +758,7 @@ def scan_block(ip, label, sni=None):
     report_ports(ip, found, label, sni)
     return found
 
-# =============================================================================
-#  Email recon
-# =============================================================================
+
 def mod_email(addr):
     user, _, dom = addr.partition("@")
     head1(f"Email {addr}")
@@ -838,9 +807,7 @@ def mod_email(addr):
     else:
         warn("domain has no A record")
 
-# =============================================================================
-#  Main
-# =============================================================================
+
 DEEP = False
 USE_NMAP = False
 DUMP = False
